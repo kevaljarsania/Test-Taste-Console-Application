@@ -8,11 +8,14 @@
         public const string GetAllPlanetsWithMoonsQueryParameters =
             BodiesUri + "?data=id,semiMajorAxis,moons,moon,rel&filter[]=isPlanet,neq,false";
 
-        public const string GetAllMoonsWithMassQueryParameters = BodiesUri +
-                                               "?data=id,mass,massValue,massExponent,massValue&filter[]=aroundPlanet,gt,null";
+        public const int MoonDetailsPageSize = 100;
 
-        public const string GetMoonByIdQueryParameters = BodiesUri + "/";
-        public const string GetMoonDetailsDataQueryParameters =
-            "?data=id,avgTemp,gravity";
+        public static string GetAllMoonsWithDetailsQueryParameters(int pageNumber)
+        {
+            return BodiesUri +
+                   "?data=id,mass,massValue,massExponent,avgTemp,gravity,bodyType" +
+                   "&filter[]=bodyType,eq,Moon&order=id,asc&page=" +
+                   pageNumber + "," + MoonDetailsPageSize;
+        }
     }
 }

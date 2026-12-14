@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using Newtonsoft.Json;
 using Test_Taste_Console_Application.Constants;
@@ -45,25 +46,61 @@ namespace Test_Taste_Console_Application.Domain.Services
             //The JSON converter can return a null object. 
             if (results == null) return allPlanetsWithTheirMoons;
 
-            //If the planet doesn't have any moons, then it isn't added to the collection.
+            // Fetch moon details in pages and index them by API body id.
+            var moonDetailsById = new Dictionary<string, MoonDto>(System.StringComparer.OrdinalIgnoreCase);
+            var pageNumber = 1;
+            Collection<MoonDto> pageBodies;
+            do
+            {
+                var moonResponse = _httpClientService.Client
+                    .GetAsync(UriPath.GetAllMoonsWithDetailsQueryParameters(pageNumber))
+                    .Result;
+
+                if (!moonResponse.IsSuccessStatusCode)
+                {
+                    Logger.Instance.Warn($"{LoggerMessage.GetRequestFailed}{moonResponse.StatusCode} while loading moon details.");
+                    break;
+                }
+
+                var moonContent = moonResponse.Content.ReadAsStringAsync().Result;
+                var moonResults = JsonConvert.DeserializeObject<JsonResult<MoonDto>>(moonContent);
+                pageBodies = moonResults?.Bodies;
+                if (pageBodies == null)
+                {
+                    break;
+                }
+
+                foreach (var moon in pageBodies)
+                {
+                    if (!string.IsNullOrWhiteSpace(moon.Id))
+                    {
+                        moonDetailsById[moon.Id] = moon;
+                    }
+                }
+
+                pageNumber++;
+            }
+            while (pageBodies.Count == UriPath.MoonDetailsPageSize);
+
+            // Join the bulk moon response to each planet's moon references by API body id.
             foreach (var planet in results.Bodies)
             {
-                if(planet.Moons != null)
+                var domainPlanet = new Planet(planet);
+                if (planet.Moons != null)
                 {
-                    var newMoonsCollection = new Collection<MoonDto>();
-                    foreach (var moon in planet.Moons)
+                    var detailedMoons = new Collection<Moon>();
+                    foreach (var moonReference in planet.Moons)
                     {
-                        var moonResponse = _httpClientService.Client
-                            .GetAsync(UriPath.GetMoonByIdQueryParameters + moon.URLId +
-                                      UriPath.GetMoonDetailsDataQueryParameters)
-                            .Result;
-                        var moonContent = moonResponse.Content.ReadAsStringAsync().Result;
-                        newMoonsCollection.Add(JsonConvert.DeserializeObject<MoonDto>(moonContent));
+                        var moonId = moonReference.URLId;
+                        detailedMoons.Add(moonDetailsById.TryGetValue(moonId, out var moonDetails)
+                            ? new Moon(moonDetails)
+                            : new Moon(moonReference));
                     }
-                    planet.Moons = newMoonsCollection;
 
+                    domainPlanet.Moons = detailedMoons;
                 }
-                allPlanetsWithTheirMoons.Add(new Planet(planet));
+
+                allPlanetsWithTheirMoons.Add(domainPlanet);
             }
 
             return allPlanetsWithTheirMoons;

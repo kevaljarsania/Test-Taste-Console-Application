@@ -23,30 +23,39 @@ namespace Test_Taste_Console_Application.Domain.Services
 
         public IEnumerable<Moon> GetAllMoons()
         {
-            var response = _httpClientService.Client
-                .GetAsync(UriPath.GetAllMoonsWithMassQueryParameters)
-                .Result;
-
-            //If the status code isn't 200-299, then the function returns an empty collection.
-            if (!response.IsSuccessStatusCode)
-            {
-                Logger.Instance.Warn($"{LoggerMessage.GetRequestFailed}{response.StatusCode}");
-                return new Collection<Moon>();
-            }
-
-            var content = response.Content.ReadAsStringAsync().Result;
-
-            //The JSON converter uses DTO's, that can be found in the DataTransferObjects folder, to deserialize the response content.
             var allMoons = new Collection<Moon>();
-            var results = JsonConvert.DeserializeObject<JsonResult<MoonDto>>(content);
+            var pageNumber = 1;
+            Collection<MoonDto> pageBodies;
 
-            //The JSON converter can return a null object. 
-            if (results == null) return new Collection<Moon>();
-
-            foreach(MoonDto moonDto in results.Bodies)
+            do
             {
-                allMoons.Add(new Moon(moonDto));
+                var response = _httpClientService.Client
+                    .GetAsync(UriPath.GetAllMoonsWithDetailsQueryParameters(pageNumber))
+                    .Result;
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    Logger.Instance.Warn($"{LoggerMessage.GetRequestFailed}{response.StatusCode}");
+                    break;
+                }
+
+                var content = response.Content.ReadAsStringAsync().Result;
+                var results = JsonConvert.DeserializeObject<JsonResult<MoonDto>>(content);
+                pageBodies = results?.Bodies;
+
+                if (pageBodies == null)
+                {
+                    break;
+                }
+
+                foreach (var moonDto in pageBodies)
+                {
+                    allMoons.Add(new Moon(moonDto));
+                }
+
+                pageNumber++;
             }
+            while (pageBodies.Count == UriPath.MoonDetailsPageSize);
 
             return allMoons;
         }
