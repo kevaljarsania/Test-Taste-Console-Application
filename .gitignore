@@ -1,4 +1,6 @@
-Test-Taste-Console-Application/bin/
-Test-Taste-Console-Application/obj/
-.DS_Store
+bin/
+obj/
 .vs/
+*.user
+*.suo
+.DS_Store
