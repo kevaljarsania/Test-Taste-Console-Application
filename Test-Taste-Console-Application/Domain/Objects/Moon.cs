@@ -9,6 +9,7 @@ namespace Test_Taste_Console_Application.Domain.Objects
         public float MassValue { get; set; }
         public float MassExponent { get; set; }
         public int? AverageTemperature { get; set; }
+        public float? SurfaceGravity { get; set; }
 
         public Moon(MoonDto moonDto)
         {
@@ -16,6 +17,7 @@ namespace Test_Taste_Console_Application.Domain.Objects
             MassValue = moonDto.MassValue;
             MassExponent = moonDto.MassExponent;
             AverageTemperature = moonDto.AverageTemperature;
+            SurfaceGravity = moonDto.SurfaceGravity;
         }
     }
 }

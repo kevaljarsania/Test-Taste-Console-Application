@@ -188,10 +188,12 @@ namespace Test_Taste_Console_Application.Domain.Services
         public void OutputAllPlanetsAndTheirAverageMoonGravityToConsole()
         {
             //The function works the same way as the PrintAllPlanetsAndTheirMoonsToConsole function. You can find more comments there.
-            var planets = _planetService.GetAllPlanets().ToArray();
+            var planets = _planetService.GetAllPlanets()
+                .Where(planet => planet.HasMoons())
+                .ToArray();
             if (!planets.Any())
             {
-                Console.WriteLine(OutputString.NoMoonsFound);
+                Console.WriteLine(OutputString.NoPlanetsWithMoonsFound);
                 return;
             }
 
@@ -205,14 +207,10 @@ namespace Test_Taste_Console_Application.Domain.Services
 
             foreach (Planet planet in planets)
             {
-                if (planet.HasMoons())
-                {
-                    ConsoleWriter.CreateText(new[] { planet.Id, $"{planet.AverageMoonGravity}" }, columnSizes);
-                }
-                else
-                {
-                    ConsoleWriter.CreateText(new[] { planet.Id, "-" }, columnSizes);
-                }
+                var averageGravity = planet.AverageMoonGravity.HasValue
+                    ? $"{planet.AverageMoonGravity.Value.ToString("0.0", CultureInfo.InvariantCulture)}"
+                    : "N/A";
+                ConsoleWriter.CreateText(new[] { planet.Id, averageGravity }, columnSizes);
             }
 
             ConsoleWriter.CreateLine(columnSizes);

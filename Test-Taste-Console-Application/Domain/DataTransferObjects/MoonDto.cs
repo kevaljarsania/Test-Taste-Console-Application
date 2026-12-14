@@ -30,5 +30,8 @@ namespace Test_Taste_Console_Application.Domain.DataTransferObjects
         // Average temperature is supplied by the API in kelvin. Nullable preserves the distinction
         // between a missing field and a reported value.
         [JsonProperty("avgTemp")] public int? AverageTemperature { get; set; }
+
+        // Surface gravity is supplied by the API in metres per second squared.
+        [JsonProperty("gravity")] public float? SurfaceGravity { get; set; }
     }
 }

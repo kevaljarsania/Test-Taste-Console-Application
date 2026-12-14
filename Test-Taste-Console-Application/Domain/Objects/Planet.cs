@@ -11,9 +11,20 @@ namespace Test_Taste_Console_Application.Domain.Objects
         public string Id { get; set; }
         public float SemiMajorAxis { get; set; }
         public ICollection<Moon> Moons { get; set; }
-        public float AverageMoonGravity
+        public double? AverageMoonGravity
         {
-            get => 0.0f;
+            get
+            {
+                var gravities = Moons?
+                    .Select(moon => moon.SurfaceGravity)
+                    .Where(gravity => gravity.HasValue)
+                    .Select(gravity => (double)gravity.Value)
+                    .ToArray();
+
+                return gravities == null || gravities.Length == 0
+                    ? (double?)null
+                    : gravities.Average();
+            }
         }
 
         public double? AverageMoonTemperature

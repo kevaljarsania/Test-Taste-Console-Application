@@ -13,6 +13,6 @@
 
         public const string GetMoonByIdQueryParameters = BodiesUri + "/";
         public const string GetMoonDetailsDataQueryParameters =
-            "?data=id,avgTemp";
+            "?data=id,avgTemp,gravity";
     }
 }
