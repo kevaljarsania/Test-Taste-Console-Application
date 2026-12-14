@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Globalization;
 using System.Linq;
 using Test_Taste_Console_Application.Constants;
 using Test_Taste_Console_Application.Domain.Objects;
@@ -143,6 +144,47 @@ namespace Test_Taste_Console_Application.Domain.Services
              */
         }
 
+        public void OutputAllPlanetsAndTheirAverageMoonTemperatureToConsole()
+        {
+            //The function works the same way as the PrintAllPlanetsAndTheirMoonsToConsole function. You can find more comments there.
+            var planets = _planetService.GetAllPlanets()
+                .Where(planet => planet.HasMoons())
+                .ToArray();
+            if (!planets.Any())
+            {
+                Console.WriteLine(OutputString.NoPlanetsWithMoonsFound);
+                return;
+            }
+
+            var columnSizes = new[] { 20, 30 };
+            var columnLabels = new[]
+            {
+                OutputString.PlanetId, OutputString.PlanetMoonAverageTemperature
+            };
+
+
+            ConsoleWriter.CreateHeader(columnLabels, columnSizes);
+
+            foreach(Planet planet in planets)
+            {
+                var averageTemperature = planet.AverageMoonTemperature.HasValue
+                    ? $"{planet.AverageMoonTemperature.Value.ToString("0.0", CultureInfo.InvariantCulture)} K"
+                    : "N/A";
+                ConsoleWriter.CreateText(new[] { planet.Id, averageTemperature }, columnSizes);
+            }
+
+            ConsoleWriter.CreateLine(columnSizes);
+            ConsoleWriter.CreateEmptyLines(2);
+            
+            /*
+                --------------------+--------------------------------------------------
+                Planet's Id         |Planet's Average Moon Temperature (K)
+                --------------------+--------------------------------------------------
+                Terre               |230.0 K
+                --------------------+--------------------------------------------------
+            */
+        }
+
         public void OutputAllPlanetsAndTheirAverageMoonGravityToConsole()
         {
             //The function works the same way as the PrintAllPlanetsAndTheirMoonsToConsole function. You can find more comments there.
@@ -159,18 +201,17 @@ namespace Test_Taste_Console_Application.Domain.Services
                 OutputString.PlanetId, OutputString.PlanetMoonAverageGravity
             };
 
-
             ConsoleWriter.CreateHeader(columnLabels, columnSizes);
 
-            foreach(Planet planet in planets)
+            foreach (Planet planet in planets)
             {
-                if(planet.HasMoons())
+                if (planet.HasMoons())
                 {
-                    ConsoleWriter.CreateText(new string[] { $"{planet.Id}", $"{planet.AverageMoonGravity}" }, columnSizes);
+                    ConsoleWriter.CreateText(new[] { planet.Id, $"{planet.AverageMoonGravity}" }, columnSizes);
                 }
                 else
                 {
-                    ConsoleWriter.CreateText(new string[] { $"{planet.Id}", $"-" }, columnSizes);
+                    ConsoleWriter.CreateText(new[] { planet.Id, "-" }, columnSizes);
                 }
             }
 

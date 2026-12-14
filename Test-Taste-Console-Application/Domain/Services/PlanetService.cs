@@ -54,7 +54,8 @@ namespace Test_Taste_Console_Application.Domain.Services
                     foreach (var moon in planet.Moons)
                     {
                         var moonResponse = _httpClientService.Client
-                            .GetAsync(UriPath.GetMoonByIdQueryParameters + moon.URLId)
+                            .GetAsync(UriPath.GetMoonByIdQueryParameters + moon.URLId +
+                                      UriPath.GetMoonDetailsDataQueryParameters)
                             .Result;
                         var moonContent = moonResponse.Content.ReadAsStringAsync().Result;
                         newMoonsCollection.Add(JsonConvert.DeserializeObject<MoonDto>(moonContent));

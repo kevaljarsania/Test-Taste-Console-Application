@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using Test_Taste_Console_Application.Domain.DataTransferObjects;
 
 namespace Test_Taste_Console_Application.Domain.Objects
@@ -13,6 +14,22 @@ namespace Test_Taste_Console_Application.Domain.Objects
         public float AverageMoonGravity
         {
             get => 0.0f;
+        }
+
+        public double? AverageMoonTemperature
+        {
+            get
+            {
+                var temperatures = Moons?
+                    .Select(moon => moon.AverageTemperature)
+                    .Where(temperature => temperature.HasValue)
+                    .Select(temperature => (double)temperature.Value)
+                    .ToArray();
+
+                return temperatures == null || temperatures.Length == 0
+                    ? (double?)null
+                    : temperatures.Average();
+            }
         }
 
         public Planet(PlanetDto planetDto)
