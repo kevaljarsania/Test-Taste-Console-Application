@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using log4net;
 using log4net.Config;
@@ -16,37 +17,58 @@ namespace Test_Taste_Console_Application
     {
         static void Main(string[] args)
         {
-            var serviceCollection = new ServiceCollection();
-            //The ConfigureServices function configures the services.
-            ConfigureServices(serviceCollection);
-            
-            //The RunServiceOperations function executes the code that can create the outputs.
-            RunServiceOperations(serviceCollection);
+            try
+            {
+                var serviceCollection = new ServiceCollection();
+                ConfigureServices(serviceCollection);
+                RunServiceOperations(serviceCollection);
+            }
+            catch (Exception exception)
+            {
+                Logger.Instance.Error($"{LoggerMessage.ScreenOutputOperationFailed}{exception.Message}", exception);
+                Console.WriteLine($"{ExceptionMessage.ScreenOutputOperationFailed}{exception.Message}");
+                Environment.ExitCode = 1;
+            }
         }
 
         private static void RunServiceOperations(IServiceCollection serviceCollection)
         {
             var serviceProvider = serviceCollection.BuildServiceProvider();
-
-            //The service provider gets the services.
-            var screenOutputService = serviceProvider.GetService<IOutputService>();
-
             try
             {
-                screenOutputService.OutputAllPlanetsAndTheirAverageMoonTemperatureToConsole();
-                screenOutputService.OutputAllPlanetsAndTheirAverageMoonGravityToConsole();
-                screenOutputService.OutputAllMoonsAndTheirMassToConsole();
-                screenOutputService.OutputAllPlanetsAndTheirMoonsToConsole();
+                var moonService = serviceProvider.GetRequiredService<IMoonService>();
+                var planetService = serviceProvider.GetRequiredService<IPlanetService>();
+                var outputService = serviceProvider.GetRequiredService<IOutputService>();
+
+                Console.WriteLine("Loading moon data...");
+                var moons = moonService.GetAllMoons().ToArray();
+                Console.WriteLine($"Loaded {moons.Length} moons.\n\n");
+
+                Console.WriteLine("Loading planet data...");
+                var planets = planetService.GetAllPlanets(moons).ToArray();
+                Console.WriteLine($"Loaded {planets.Length} planets.\n\n");
+
+                Console.WriteLine("Writing average moon temperatures...");
+                outputService.OutputAllPlanetsAndTheirAverageMoonTemperatureToConsole(planets);
+                Console.WriteLine("Writing average moon gravity...");
+                outputService.OutputAllPlanetsAndTheirAverageMoonGravityToConsole(planets);
+                Console.WriteLine("Writing moon masses...");
+                outputService.OutputAllMoonsAndTheirMassToConsole(moons);
+                Console.WriteLine("Writing planets and their moons...");
+                outputService.OutputAllPlanetsAndTheirMoonsToConsole(planets);
+                Console.WriteLine("Done.");
             }
             catch (Exception exception)
             {
-                //The users and developers can see the thrown exceptions.
-                Logger.Instance.Error($"{LoggerMessage.ScreenOutputOperationFailed}{exception.Message}");
+                Logger.Instance.Error($"{LoggerMessage.ScreenOutputOperationFailed}{exception.Message}", exception);
                 Console.WriteLine($"{ExceptionMessage.ScreenOutputOperationFailed}{exception.Message}");
                 System.Diagnostics.Debug.WriteLine($"{ExceptionMessage.ScreenOutputOperationFailed}{exception.Message}");
+                Environment.ExitCode = 1;
             }
-
-            serviceProvider.Dispose();
+            finally
+            {
+                serviceProvider.Dispose();
+            }
         }
 
         private static void ConfigureServices(IServiceCollection serviceCollection)
@@ -71,9 +93,10 @@ namespace Test_Taste_Console_Application
                 client.DefaultRequestHeaders.Authorization =
                     new System.Net.Http.Headers.AuthenticationHeaderValue(HttpClientSettings.BearerScheme, apiKey);
             });
-            serviceCollection.AddSingleton<IPlanetService, PlanetService>();
-            serviceCollection.AddSingleton<IOutputService, ScreenOutputService>();
-            serviceCollection.AddSingleton<IMoonService, MoonService>();
+            serviceCollection.AddTransient<SolarSystemApiClient>();
+            serviceCollection.AddTransient<IPlanetService, PlanetService>();
+            serviceCollection.AddTransient<IOutputService, ScreenOutputService>();
+            serviceCollection.AddTransient<IMoonService, MoonService>();
         }
     }
 }
