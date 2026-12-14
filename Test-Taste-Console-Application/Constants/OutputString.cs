@@ -10,9 +10,11 @@
         public const string MoonId = "Moon's Id";
         public const string MoonMassExponent = "Moon's Mass Exponent";
         public const string MoonMassValue = "Moon's Mass Value";
-        public const string PlanetMoonAverageGravity = "The Planet's Average Moon Gravity";
+        public const string PlanetMoonAverageGravity = "Average Moon Surface Gravity (m/s²)";
+        public const string PlanetMoonAverageTemperature = "Average Moon Temperature (K)";
         public const string NoMoonsFound = "No moons found.";
         public const string NoPlanetsFound = "No planets found.";
+        public const string NoPlanetsWithMoonsFound = "No planets with moons found.";
         public const string FileCreated = "The file is created in: ";
         public const string FolderCreated = "The folder is created in: ";
     }
