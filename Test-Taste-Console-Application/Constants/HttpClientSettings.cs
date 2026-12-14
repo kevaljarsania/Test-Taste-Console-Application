@@ -3,5 +3,7 @@
     public static class HttpClientSettings
     {
         public const string JsonType = "application/json";
+        public const string ApiKeyConfigurationKey = "SolarSystem:ApiKey";
+        public const string BearerScheme = "Bearer";
     }
 }
